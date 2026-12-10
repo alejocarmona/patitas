@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { Feather } from '../ui/icons';
 import ActionLink from '../ui/ActionLink';
 import StatusBadge from './StatusBadge';
 import { fonts, statusColors, theme } from '../../constants/theme';

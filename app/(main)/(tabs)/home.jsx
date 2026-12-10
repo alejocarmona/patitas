@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Feather } from '@expo/vector-icons';
+import { Feather } from '../../../components/ui/icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Button from '../../../components/ui/Button';
 import Card from '../../../components/ui/Card';

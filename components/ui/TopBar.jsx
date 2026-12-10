@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Feather } from '@expo/vector-icons';
+import { Feather } from './icons';
 import { fonts, theme } from '../../constants/theme';
 
 // Encabezado de pantalla (reemplaza el degradado del prototipo por color sólido)

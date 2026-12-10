@@ -1,5 +1,5 @@
 import { Pressable, Text, View } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { Feather } from '../ui/icons';
 import { fonts, theme } from '../../constants/theme';
 import { formatDateEs } from '../../utils/vacunaStatus';
 import { formatKg } from '../../utils/weight';

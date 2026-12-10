@@ -1,5 +1,5 @@
 import { Pressable, Text } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { Feather } from './icons';
 import { fonts, theme } from '../../constants/theme';
 
 // Acción de texto de una tarjeta (Editar, Eliminar, Marcar finalizada): área táctil de 48 dp.

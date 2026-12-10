@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from 'react-native';
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { Feather } from '@expo/vector-icons';
+import { Feather } from './icons';
 import { fonts, theme } from '../../constants/theme';
 import { formatTime12, parseTime, toTimeString } from '../../utils/reminders';
 

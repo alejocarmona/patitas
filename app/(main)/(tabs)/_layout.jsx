@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { Feather } from '@expo/vector-icons';
+import { Feather } from '../../../components/ui/icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fonts, theme } from '../../../constants/theme';
 

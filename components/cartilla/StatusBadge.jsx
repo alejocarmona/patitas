@@ -1,5 +1,5 @@
 import { Text, View } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { Feather } from '../ui/icons';
 import { fonts, statusColors } from '../../constants/theme';
 
 const LABEL = { ok: 'Al día', pronto: 'Próxima', vencida: 'Vencida', completa: 'Completa' };

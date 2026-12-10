@@ -1,5 +1,5 @@
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '../ui/icons';
 import { fonts, theme } from '../../constants/theme';
 
 export default function TipCard({ tip, saved, onOpen, onToggleSave }) {

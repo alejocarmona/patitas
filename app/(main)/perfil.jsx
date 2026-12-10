@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Alert, Image, Linking, Pressable, ScrollView, Switch, Text, View } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { Feather } from '../../components/ui/icons';
 import { useRouter } from 'expo-router';
 import TopBar from '../../components/ui/TopBar';
 import Button from '../../components/ui/Button';

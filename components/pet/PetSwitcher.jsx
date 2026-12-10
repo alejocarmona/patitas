@@ -1,5 +1,5 @@
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { Feather } from '../ui/icons';
 import { getAvatar } from '../../constants/avatars';
 import { fonts, theme } from '../../constants/theme';
 
