@@ -59,7 +59,7 @@ async function openContact() {
 }
 
 export default function Perfil() {
-  const { user, analyticsEnabled } = useAuth();
+  const { user, isGuest, analyticsEnabled } = useAuth();
   const { pets, pet, selectPet, canAdd } = usePets();
   const router = useRouter();
   const [deleting, setDeleting] = useState(false);
@@ -80,6 +80,23 @@ export default function Perfil() {
       Alert.alert('No se pudo guardar', 'Revisa tu conexión e inténtalo de nuevo.');
     }
   };
+
+  // Invitado: salir sin cuenta deja la cartilla sin forma de volver a ella, así que se borra (no queda
+  // información huérfana en el servidor). Antes se le ofrece crear la cuenta.
+  const confirmGuestExit = () =>
+    Alert.alert(
+      'Salir del modo invitado',
+      'Sin una cuenta no vas a poder volver a ver esta cartilla. Si sales, borramos tus mascotas, su cartilla y tus recordatorios.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Crear mi cuenta', onPress: () => router.push('/crear-cuenta') },
+        {
+          text: 'Salir y borrar',
+          style: 'destructive',
+          onPress: () => deleteAccount(user).catch((e) => Alert.alert('No se pudo salir', authErrorMessage(e))),
+        },
+      ]
+    );
 
   const confirmSignOut = () =>
     Alert.alert('Cerrar sesión', '¿Seguro que quieres salir?', [
@@ -162,10 +179,26 @@ export default function Perfil() {
         </Card>
         <Card style={{ gap: 4 }}>
           <Text style={{ fontSize: 12, fontFamily: fonts.bold, color: theme.textMuted, textTransform: 'uppercase' }}>Cuenta</Text>
-          <Text style={{ fontSize: 16, fontFamily: fonts.extrabold, color: theme.text }}>{user?.displayName || 'Sin nombre'}</Text>
-          <Text style={{ fontSize: 13, fontFamily: fonts.regular, color: theme.textMuted }}>{user?.email}</Text>
-          <View style={{ height: 1, backgroundColor: theme.border, marginTop: 8 }} />
-          <ActionRow icon="log-out" label="Cerrar sesión" onPress={confirmSignOut} testID="cerrar-sesion" />
+          {isGuest ? (
+            <>
+              <Text style={{ fontSize: 16, fontFamily: fonts.extrabold, color: theme.text }}>Estás como invitado</Text>
+              <Text style={{ fontSize: 13, fontFamily: fonts.regular, color: theme.textMuted }}>
+                Crea tu cuenta para no perder la cartilla si cambias de celular o borras la app.
+              </Text>
+              <View style={{ marginTop: 10 }}>
+                <Button label="Crear mi cuenta" onPress={() => router.push('/crear-cuenta')} testID="crear-cuenta" />
+              </View>
+              <View style={{ height: 1, backgroundColor: theme.border, marginTop: 8 }} />
+              <ActionRow icon="log-out" label="Salir del modo invitado" onPress={confirmGuestExit} testID="cerrar-sesion" />
+            </>
+          ) : (
+            <>
+              <Text style={{ fontSize: 16, fontFamily: fonts.extrabold, color: theme.text }}>{user?.displayName || 'Sin nombre'}</Text>
+              <Text style={{ fontSize: 13, fontFamily: fonts.regular, color: theme.textMuted }}>{user?.email}</Text>
+              <View style={{ height: 1, backgroundColor: theme.border, marginTop: 8 }} />
+              <ActionRow icon="log-out" label="Cerrar sesión" onPress={confirmSignOut} testID="cerrar-sesion" />
+            </>
+          )}
         </Card>
 
         <Card style={{ gap: 6 }}>

@@ -65,7 +65,9 @@ export async function deleteAccount(user, { password } = {}) {
   if (!user?.uid) throw Object.assign(new Error('no_user'), { code: 'patitas/no-user' });
 
   // Cuentas de correo: siempre se verifica la contraseña escrita. Google: solo si el ingreso no es reciente.
-  const needsReauth = authProviderOf(user) === 'password' || !(await hasRecentLogin(user));
+  // El invitado (sesión anónima) no tiene con qué reautenticarse: se borra directo.
+  const needsReauth =
+    !user?.isAnonymous && (authProviderOf(user) === 'password' || !(await hasRecentLogin(user)));
   if (needsReauth) await reauthenticate(user, password);
 
   track.accountDeleted();

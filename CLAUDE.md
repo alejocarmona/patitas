@@ -377,6 +377,18 @@ useEffect(() => {
 }, []);
 ```
 
+**Modo invitado (2026-12-10):** en el login, "Probar sin cuenta" llama `continueAsGuest()` (`signInAnonymously` +
+`users/{uid}` con `acceptedTermsAt`/`termsVersion`, el mismo camino de consentimiento; `sign_up` con `method: 'guest'`). El
+invitado cuenta como `request.auth != null`, así que `firestore.rules` no cambia. `AuthProvider` expone `isGuest` (se relee con
+`onIdTokenChanged`, porque al vincular el uid no cambia y `onAuthStateChanged` no se dispara). Perfil del invitado: "Estás
+como invitado" + "Crear mi cuenta" -> `app/(main)/crear-cuenta.jsx` (= `<Login upgrade />`: vincula con `linkGoogle()` /
+`linkEmail()` vía `linkWithCredential`, conserva uid, mascotas y cartilla; evento `guest_upgraded`), y "Salir del modo
+invitado" BORRA sus datos (`deleteAccount`, sin reautenticar) para no dejar información huérfana. Errores:
+`auth/credential-already-in-use` (esa cuenta de Google ya existe: se cierra el selector y se explica) y
+`auth/admin-restricted-operation` (proveedor Anónimo sin activar en Firebase Console -> Authentication -> Sign-in method:
+**requisito del dueño antes de publicar la versión**). Pruebas: `__tests__/guest-mode.test.js`, caso invitado en
+`accountDeletion` y en `navigation`.
+
 Al completar onboarding: `AsyncStorage.setItem('onboardingSeen', 'true')`
 Al cerrar sesión: `auth().signOut()` → el layout redirige a `/login`
 
@@ -394,7 +406,8 @@ NO crear un evento de retención propio.
 ```javascript
 import analytics from '@react-native-firebase/analytics';
 
-analytics().logEvent('sign_up', { method });            // 'google' | 'password'
+analytics().logEvent('sign_up', { method });            // 'google' | 'password' | 'guest'
+analytics().logEvent('guest_upgraded', { method });     // el invitado creó su cuenta: 'google' | 'password'
 analytics().logEvent('login', { method });
 analytics().logEvent('onboarding_completed', { skipped });
 analytics().logEvent('pet_profile_created', { species, avatar_id });

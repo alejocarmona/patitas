@@ -50,6 +50,8 @@ export function logEvent(name, params) {
 export const track = {
   signUp: (method) => logEventDeferred('sign_up', { method }),
   login: (method) => logEventDeferred('login', { method }),
+  // El invitado creó su cuenta (vinculó Google o correo). method: 'google' | 'password'.
+  guestUpgraded: (method) => logEvent('guest_upgraded', { method }),
   onboardingCompleted: (skipped) => logEventDeferred('onboarding_completed', { skipped }),
   petProfileCreated: (species, avatarId) =>
     logEvent('pet_profile_created', { species, avatar_id: avatarId }),

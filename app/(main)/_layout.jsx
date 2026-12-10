@@ -10,6 +10,7 @@ export default function MainLayout() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="perfil" />
+      <Stack.Screen name="crear-cuenta" />
       <Stack.Screen name="add-vacuna" />
       <Stack.Screen name="add-peso" />
       <Stack.Screen name="add-medicina" />

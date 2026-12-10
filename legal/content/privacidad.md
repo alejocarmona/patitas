@@ -22,6 +22,7 @@ Esa misma persona atiende las consultas y reclamos sobre tus datos.
 - Tu nombre. Si ingresas con Google, tomamos el nombre y la dirección de la foto de perfil de tu cuenta de Google. Si te registras con correo, el nombre que escribes.
 - Si te registras con correo y contraseña, la contraseña la guarda y protege Firebase Authentication; {{APP_NAME}} no puede verla.
 - La fecha en que aceptaste los Términos y esta política y su versión, la fecha de creación de tu cuenta y los registros de ingreso que guarda Firebase Authentication.
+- Si eliges **Probar sin cuenta**, Firebase Authentication crea una cuenta de invitado con solo un identificador interno, sin nombre ni correo. Lo que registres queda asociado a ese identificador. Si después creas tu cuenta con Google o con correo, se conserva todo y se agregan esos datos. Si sales del modo invitado sin crear cuenta, borramos tus mascotas, su cartilla y tus recordatorios. Si borras la app sin crear cuenta, ya no podrás volver a entrar a esa cartilla; para que la borremos, escríbenos (ver sección 9).
 
 **Datos de tu mascota**
 - Nombre, especie, raza, género, fecha de nacimiento y el avatar que elegiste. {{APP_NAME}} no sube fotos.
@@ -39,7 +40,7 @@ Esa misma persona atiende las consultas y reclamos sobre tus datos.
 - Cuando abres o actualizas el Directorio y aceptas el permiso, la app lee la ubicación de tu celular (como máximo cada pocos minutos; mientras tanto reutiliza la última lista) y la envía a Google Maps Platform (Places API) para buscar veterinarias a menos de 5 km. {{APP_NAME}} no guarda tu ubicación en sus servidores ni en tu cuenta; solo guarda en la memoria de la app, por unos minutos, la lista de veterinarias recibida.
 
 **Uso de la app (Firebase Analytics)**
-- Eventos de uso asociados a identificadores seudónimos del dispositivo, sin tu nombre, tu correo ni el nombre de tu mascota. Por ejemplo: registro e ingreso (y el método usado), onboarding completado, mascota creada (especie y avatar), vacuna, peso o medicina agregados, pestañas de la cartilla vistas, recordatorios activados, tips abiertos o guardados (con su categoría), directorio visto (solo un rango del número de resultados), llamadas y rutas hacia una veterinaria (sin indicar cuál), si aceptaste o negaste los permisos, y la eliminación de la cuenta.
+- Eventos de uso asociados a identificadores seudónimos del dispositivo, sin tu nombre, tu correo ni el nombre de tu mascota. Por ejemplo: registro e ingreso (y el método usado, incluido el modo invitado y si el invitado creó su cuenta después), onboarding completado, mascota creada (especie y avatar), vacuna, peso o medicina agregados, pestañas de la cartilla vistas, recordatorios activados, tips abiertos o guardados (con su categoría), directorio visto (solo un rango del número de resultados), llamadas y rutas hacia una veterinaria (sin indicar cuál), si aceptaste o negaste los permisos, y la eliminación de la cuenta.
 - Firebase Analytics también registra de forma automática eventos como la primera apertura, las sesiones y las pantallas vistas, y estima tu ciudad o país aproximados a partir de la dirección IP.
 - La especie de tu mascota como propiedad de usuario.
 - No enviamos a Analytics tu nombre, correo, el nombre de tu mascota, tu ubicación ni nombres de veterinarias.

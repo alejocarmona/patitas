@@ -84,6 +84,15 @@ describe('deleteAccount', () => {
     ]);
   });
 
+  test('invitado (sesión anónima): se borra todo sin reautenticar', async () => {
+    await deleteAccount({ uid: 'u1', isAnonymous: true, providerData: [] });
+    expect(auth.reauthenticate).not.toHaveBeenCalled();
+    expect(mockLog).not.toContain('reauth');
+    expect(mockLog).toContain('delete:pets/p1');
+    expect(mockLog).toContain('delete:users/u1');
+    expect(mockLog[mockLog.length - 1]).toBe('auth:delete');
+  });
+
   test('la reautenticación va antes de cualquier borrado', async () => {
     await deleteAccount(googleUser);
     const firstDelete = mockLog.findIndex((l) => l.startsWith('batch:') || l.startsWith('delete:'));

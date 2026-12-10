@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, useCallback } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { onAuthStateChanged } from '@react-native-firebase/auth';
+import { onAuthStateChanged, onIdTokenChanged } from '@react-native-firebase/auth';
 import { collection, doc, onSnapshot, query, where } from '@react-native-firebase/firestore';
 import { auth, db } from '../firebase';
 import { AuthContext } from '../hooks/useAuth';
@@ -11,6 +11,7 @@ const ONBOARDING_KEY = 'onboardingSeen';
 
 export default function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [isGuest, setIsGuest] = useState(false);
   const [authReady, setAuthReady] = useState(false);
   const [pets, setPets] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
@@ -32,6 +33,7 @@ export default function AuthProvider({ children }) {
   useEffect(() => {
     const unsub = onAuthStateChanged(auth(), (u) => {
       setUser(u);
+      setIsGuest(!!u?.isAnonymous);
       if (!u) {
         setPets([]);
         setSelectedId(null);
@@ -42,6 +44,13 @@ export default function AuthProvider({ children }) {
       setAuthReady(true);
     });
     return unsub;
+  }, []);
+
+  // Al vincular la cuenta de invitado el uid no cambia y onAuthStateChanged no se dispara;
+  // el token sí se renueva, y ahí se lee isAnonymous de nuevo.
+  useEffect(() => {
+    if (typeof onIdTokenChanged !== 'function') return undefined;
+    return onIdTokenChanged(auth(), (u) => setIsGuest(!!u?.isAnonymous));
   }, []);
 
   // Mascotas del usuario (tiempo real). Orden y selección en el cliente (sin índice compuesto).
@@ -125,6 +134,7 @@ export default function AuthProvider({ children }) {
   const value = useMemo(
     () => ({
       user,
+      isGuest,
       pet,
       pets,
       selectPet,
@@ -134,7 +144,7 @@ export default function AuthProvider({ children }) {
       analyticsEnabled,
       setOnboardingSeen,
     }),
-    [user, pet, pets, selectPet, maxPets, seen, authReady, petReady, seenReady, analyticsEnabled, setOnboardingSeen]
+    [user, isGuest, pet, pets, selectPet, maxPets, seen, authReady, petReady, seenReady, analyticsEnabled, setOnboardingSeen]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -10,6 +10,9 @@ import {
   reauthenticateWithCredential,
   getIdTokenResult,
   deleteUser,
+  signInAnonymously,
+  linkWithCredential,
+  reload,
 } from '@react-native-firebase/auth';
 import {
   doc,
@@ -136,6 +139,68 @@ export async function loginWithGoogle() {
   return cred.user;
 }
 
+// ---- Modo invitado ----
+// "Probar sin cuenta": sesión anónima de Firebase. El invitado ya cuenta como usuario autenticado,
+// así que las reglas de Firestore no cambian. La aceptación de términos (Ley 1581) se guarda igual
+// que en un registro: el botón está bajo el texto "Al continuar aceptas los Términos...".
+export async function continueAsGuest() {
+  const cred = await signInAnonymously(auth());
+  await ensureUserDocWithRetry(cred.user, '', true);
+  track.signUp('guest');
+  return cred.user;
+}
+
+// Convierte al invitado en cuenta conservando su uid (y por tanto su mascota y su cartilla).
+async function linkGuest(credential, name, method) {
+  const current = auth().currentUser;
+  if (!current?.isAnonymous) throw Object.assign(new Error('not_guest'), { code: 'patitas/not-guest' });
+  const cred = await linkWithCredential(current, credential);
+  if (name) {
+    try {
+      await updateProfile(cred.user, { displayName: name });
+    } catch {
+      // el nombre se puede completar después
+    }
+  }
+  try {
+    await reload(cred.user);
+  } catch {
+    // sin red: el perfil se actualiza en el próximo ingreso
+  }
+  const user = auth().currentUser ?? cred.user;
+  // merge sin tocar acceptedTermsAt (ya existe desde que entró como invitado)
+  await ensureUserDocWithRetry(user, name || user.displayName || '', false);
+  track.guestUpgraded(method);
+  return user;
+}
+
+// Devuelve el usuario, o null si la persona canceló el selector de cuenta.
+export async function linkGoogle() {
+  configureGoogle();
+  await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+  const response = await GoogleSignin.signIn();
+  if (!isSuccessResponse(response)) return null;
+  const idToken = response.data.idToken;
+  if (!idToken) throw Object.assign(new Error('no_id_token'), { code: 'patitas/no-id-token' });
+  try {
+    return await linkGuest(GoogleAuthProvider.credential(idToken), undefined, 'google');
+  } catch (e) {
+    // La cuenta de Google ya existe en Patitas: se cierra el selector para que pueda elegir otra.
+    if (String(e?.code) === 'auth/credential-already-in-use') {
+      try {
+        await GoogleSignin.signOut();
+      } catch {
+        // sin sesión de Google
+      }
+    }
+    throw e;
+  }
+}
+
+export function linkEmail(name, email, password) {
+  return linkGuest(EmailAuthProvider.credential(email.trim(), password), name, 'password');
+}
+
 // "Compartir estadísticas de uso": se aplica de inmediato y se guarda en users/{uid}.analyticsEnabled.
 export async function saveAnalyticsPreference(uid, enabled) {
   setAnalyticsEnabled(enabled);
@@ -218,6 +283,14 @@ export function authErrorMessage(error) {
       return 'Correo o contraseña incorrectos.';
     case 'auth/email-already-in-use':
       return 'Ya existe una cuenta con ese correo. Prueba iniciando sesión.';
+    case 'auth/credential-already-in-use':
+      return 'Esa cuenta de Google ya está registrada en Patitas. Elige otra o cierra sesión e ingresa con ella.';
+    case 'auth/provider-already-linked':
+      return 'Tu cuenta ya está creada.';
+    case 'auth/admin-restricted-operation':
+      return 'Probar sin cuenta aún no está disponible. Ingresa con Google o con tu correo.';
+    case 'patitas/not-guest':
+      return 'Tu cuenta ya está creada.';
     case 'auth/weak-password':
       return 'La contraseña es muy débil. Usa al menos 6 caracteres.';
     case 'auth/missing-password':

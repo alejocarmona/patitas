@@ -3,13 +3,13 @@
     "name": "Patitas",
     "slug": "patitas",
     "scheme": "patitas",
-    "version": "1.0.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "userInterfaceStyle": "light",
     "android": {
       "package": "com.alejocarmona.patitas",
-      "versionCode": 3,
+      "versionCode": 4,
       "allowBackup": false,
       "blockedPermissions": [
         "com.google.android.gms.permission.AD_ID",

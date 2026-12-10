@@ -12,8 +12,15 @@ const mockPet = {
   avatarId: 'gato-1',
 };
 
+const mockSession = { isGuest: false };
 jest.mock('../hooks/useAuth', () => ({
-  useAuth: () => ({ user: { uid: 'u1', displayName: 'Alejo C' }, pet: mockPet, onboardingSeen: true, loading: false }),
+  useAuth: () => ({
+    user: { uid: 'u1', displayName: 'Alejo C', isAnonymous: mockSession.isGuest },
+    isGuest: mockSession.isGuest,
+    pet: mockPet,
+    onboardingSeen: true,
+    loading: false,
+  }),
 }));
 jest.mock('../hooks/usePet', () => ({ usePet: () => mockPet, usePets: () => require('../test-helpers/petsMock').petsHook(mockPet) }));
 jest.mock('../hooks/useAllPetsCartilla', () => require('../test-helpers/petsMock').allPetsCartillaEmpty());
@@ -75,6 +82,21 @@ describe('navegación del Moto (regresión)', () => {
     await render('/home');
     await press(screen.getByLabelText('Perfil'));
     await waitFor(() => expect(screen).toHavePathname('/perfil'));
+  });
+
+  test('invitado: Perfil muestra "Estás como invitado" y "Crear mi cuenta" abre /crear-cuenta', async () => {
+    mockSession.isGuest = true;
+    try {
+      await render('/perfil');
+      expect(screen.getByText('Estás como invitado')).toBeTruthy();
+      expect(screen.getByText('Salir del modo invitado')).toBeTruthy();
+      expect(screen.queryByText('Cerrar sesión')).toBeNull();
+      await press(screen.getByText('Crear mi cuenta'));
+      await waitFor(() => expect(screen).toHavePathname('/crear-cuenta'));
+      expect(screen.getByText('Crear cuenta con correo')).toBeTruthy();
+    } finally {
+      mockSession.isGuest = false;
+    }
   });
 
   test('deep link /perfil abre el perfil (no queda en Inicio)', async () => {

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Button from '../components/ui/Button';
 import Field from '../components/ui/Field';
@@ -9,6 +10,9 @@ import { URL_PRIVACIDAD, URL_TERMINOS } from '../constants/legal';
 import { openLegalUrl } from '../services/browser';
 import {
   authErrorMessage,
+  continueAsGuest,
+  linkEmail,
+  linkGoogle,
   loginWithEmail,
   loginWithGoogle,
   registerWithEmail,
@@ -18,8 +22,11 @@ import {
 const openLegal = (url) => openLegalUrl(url);
 
 // mode: 'choose' | 'login' | 'register' | 'reset'
-export default function Login() {
+// upgrade: el invitado crea su cuenta desde Perfil (app/(main)/crear-cuenta.jsx). Se vincula la sesión
+// anónima en vez de iniciar otra, para que conserve su mascota y su cartilla.
+export default function Login({ upgrade = false }) {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const [mode, setMode] = useState('choose');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -44,7 +51,17 @@ export default function Login() {
     }
   };
 
-  const onGoogle = () => run(() => loginWithGoogle());
+  const done = () => {
+    if (upgrade && router.canGoBack()) router.back();
+  };
+
+  const onGoogle = () =>
+    run(async () => {
+      const u = upgrade ? await linkGoogle() : await loginWithGoogle();
+      if (u) done();
+    });
+
+  const onGuest = () => run(() => continueAsGuest());
 
   const onSubmit = () => {
     const mail = email.trim();
@@ -59,7 +76,14 @@ export default function Login() {
     if (!password) return setError('Escribe tu contraseña.');
     if (mode === 'register') {
       if (password.length < 6) return setError('La contraseña debe tener al menos 6 caracteres.');
-      return run(() => registerWithEmail(name.trim(), mail, password));
+      return run(async () => {
+        if (upgrade) {
+          await linkEmail(name.trim(), mail, password);
+          done();
+        } else {
+          await registerWithEmail(name.trim(), mail, password);
+        }
+      });
     }
     return run(() => loginWithEmail(mail, password));
   };
@@ -91,12 +115,14 @@ export default function Login() {
               marginBottom: 20,
               elevation: 6,
             }}
+            accessible={false}
+            importantForAccessibility="no-hide-descendants"
           >
             <Text style={{ fontSize: 36 }}>🐾</Text>
           </View>
           <Text style={{ fontSize: 28, fontFamily: fonts.black, color: theme.text, marginBottom: 6 }}>Patitas</Text>
           <Text style={{ fontSize: 14, fontFamily: fonts.regular, color: theme.textMuted, textAlign: 'center' }}>
-            Todo lo de tu mascota, siempre contigo
+            {upgrade ? 'Crea tu cuenta y la cartilla de tu mascota queda guardada' : 'Todo lo de tu mascota, siempre contigo'}
           </Text>
         </View>
 
@@ -105,6 +131,9 @@ export default function Login() {
             <Pressable
               onPress={onGoogle}
               disabled={busy}
+              accessibilityRole="button"
+              accessibilityLabel="Continuar con Google"
+              accessibilityState={{ disabled: busy }}
               style={{
                 backgroundColor: '#fff',
                 borderWidth: 2,
@@ -122,8 +151,11 @@ export default function Login() {
               <Feather name="log-in" size={20} color={theme.text} />
               <Text style={{ fontSize: 15, fontFamily: fonts.semibold, color: theme.text }}>Continuar con Google</Text>
             </Pressable>
+            {!upgrade && (
             <Pressable
               onPress={() => go('login')}
+              accessibilityRole="button"
+              accessibilityLabel="Continuar con correo"
               style={{
                 backgroundColor: '#fff',
                 borderWidth: 2,
@@ -140,11 +172,28 @@ export default function Login() {
               <Feather name="mail" size={20} color={theme.text} />
               <Text style={{ fontSize: 15, fontFamily: fonts.semibold, color: theme.text }}>Continuar con correo</Text>
             </Pressable>
-            <View style={{ marginVertical: 4, alignItems: 'center' }}>
+            )}
+            <View style={{ marginVertical: 4, alignItems: 'center' }} importantForAccessibility="no-hide-descendants">
               <View style={{ height: 1, backgroundColor: theme.border, alignSelf: 'stretch', position: 'absolute', top: 8 }} />
               <Text style={{ backgroundColor: theme.bg, paddingHorizontal: 12, fontSize: 12, color: theme.textMuted, fontFamily: fonts.regular }}>o</Text>
             </View>
-            <Button label="Crear mi cuenta" onPress={() => go('register')} />
+            <Button label={upgrade ? 'Crear cuenta con correo' : 'Crear mi cuenta'} onPress={() => go('register')} />
+            {upgrade ? (
+              <Pressable onPress={() => router.back()} accessibilityRole="button" style={{ alignItems: 'center', paddingVertical: 8 }}>
+                <Text style={{ color: theme.textMuted, fontSize: 13, fontFamily: fonts.semibold }}>Ahora no</Text>
+              </Pressable>
+            ) : (
+              <Pressable
+                onPress={onGuest}
+                disabled={busy}
+                accessibilityRole="button"
+                accessibilityLabel="Probar sin cuenta"
+                testID="probar-sin-cuenta"
+                style={{ alignItems: 'center', paddingVertical: 8, opacity: busy ? 0.6 : 1 }}
+              >
+                <Text style={{ color: theme.primaryStrong, fontSize: 14, fontFamily: fonts.bold }}>Probar sin cuenta</Text>
+              </Pressable>
+            )}
             {error ? <Text style={{ color: theme.danger, fontSize: 13, fontFamily: fonts.medium, textAlign: 'center' }}>{error}</Text> : null}
           </View>
         ) : (
@@ -183,7 +232,7 @@ export default function Login() {
                 <Text style={{ color: theme.primaryStrong, fontSize: 13, fontFamily: fonts.bold }}>¿Olvidaste tu contraseña?</Text>
               </Pressable>
             )}
-            {mode !== 'register' ? (
+            {upgrade ? null : mode !== 'register' ? (
               <Pressable onPress={() => go('register')} style={{ alignItems: 'center', paddingVertical: 4 }}>
                 <Text style={{ color: theme.textMuted, fontSize: 13, fontFamily: fonts.semibold }}>
                   ¿No tienes cuenta? <Text style={{ color: theme.primaryStrong, fontFamily: fonts.bold }}>Regístrate</Text>

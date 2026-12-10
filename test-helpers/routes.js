@@ -9,6 +9,7 @@ exports.build = () => {
   const screens = {
     index: () => null,
     '(main)/perfil': require('../app/(main)/perfil').default,
+    '(main)/crear-cuenta': require('../app/(main)/crear-cuenta').default,
     '(main)/add-vacuna': require('../app/(main)/add-vacuna').default,
     '(main)/add-peso': require('../app/(main)/add-peso').default,
     '(main)/add-medicina': require('../app/(main)/add-medicina').default,
